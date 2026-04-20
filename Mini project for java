@@ -1,0 +1,174 @@
+import java.util.*;
+
+enum CoffeeType {
+    COLD_COFFEE,
+    HOT_COFFEE,
+    ESPRESSO,
+    CAPPUCCINO,
+    HOT_CHOCOLATE
+}
+
+enum Size {
+    SMALL,
+    MEDIUM,
+    LARGE
+}
+
+class Coffee {
+    CoffeeType type;
+    Size size;
+    int price;
+
+    public Coffee(CoffeeType type, Size size) {
+        this.type = type;
+        this.size = size;
+        this.price = calculatePrice();
+    }
+
+    private int calculatePrice() {
+        switch (type) {
+            case COLD_COFFEE:
+            case HOT_COFFEE:
+                if (size == Size.SMALL) return 20;
+                if (size == Size.MEDIUM) return 50;
+                return 60;
+
+            case ESPRESSO:
+                if (size == Size.SMALL) return 30;
+                if (size == Size.MEDIUM) return 60;
+                return 70;
+
+            case CAPPUCCINO:
+                if (size == Size.SMALL) return 40;
+                if (size == Size.MEDIUM) return 60;
+                return 80;
+
+            case HOT_CHOCOLATE:
+                if (size == Size.SMALL) return 40;
+                if (size == Size.MEDIUM) return 60;
+                return 80;
+        }
+        return 0;
+    }
+}
+
+class CoffeeMachine {
+    private int maxCups = 20;
+    private int availableCups = 20;
+
+    public boolean canServe(int cups) {
+        return cups <= availableCups;
+    }
+
+    public void serveCoffee(int cups) {
+        availableCups -= cups;
+    }
+
+    public int getAvailableCups() {
+        return availableCups;
+    }
+
+    public void refill() {
+        availableCups = maxCups;
+        System.out.println("Machine refilled to 20 cups.");
+    }
+}
+
+public class CoffeeMachineSimulator {
+
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        CoffeeMachine machine = new CoffeeMachine();
+        List<Coffee> orderList = new ArrayList<>();
+
+        System.out.println("☕ Welcome to Coffee Machine Simulator ☕");
+
+        while (true) {
+
+            System.out.println("\nAvailable Cups: " + machine.getAvailableCups());
+
+            if (machine.getAvailableCups() == 0) {
+                System.out.println("Machine is empty! Refilling...");
+                machine.refill();
+            }
+
+            System.out.println("\nSelect Coffee Type:");
+            System.out.println("1. Cold Coffee");
+            System.out.println("2. Hot Coffee");
+            System.out.println("3. Espresso");
+            System.out.println("4. Cappuccino");
+            System.out.println("5. Hot Chocolate");
+            System.out.println("0. Checkout");
+
+            int choice = sc.nextInt();
+
+            if (choice == 0) break;
+
+            CoffeeType type = CoffeeType.values()[choice - 1];
+
+            System.out.println("Select Size: 1.Small 2.Medium 3.Large");
+            int sizeChoice = sc.nextInt();
+            Size size = Size.values()[sizeChoice - 1];
+
+            System.out.println("Enter number of cups:");
+            int cups = sc.nextInt();
+
+            if (cups < 1) {
+                System.out.println("Minimum 1 cup required!");
+                continue;
+            }
+
+            if (!machine.canServe(cups)) {
+                System.out.println("Not enough cups available!");
+                continue;
+            }
+
+            for (int i = 0; i < cups; i++) {
+                orderList.add(new Coffee(type, size));
+            }
+
+            machine.serveCoffee(cups);
+            System.out.println(cups + " coffee(s) added to order.");
+        }
+
+        if (orderList.isEmpty()) {
+            System.out.println("No order placed.");
+            return;
+        }
+
+        // Calculate total
+        int total = 0;
+        for (Coffee c : orderList) {
+            total += c.price;
+        }
+
+        System.out.println("\nTotal Bill: ₹" + total);
+
+        // Payment
+        System.out.println("Select Payment Mode:");
+        System.out.println("1. Cash");
+        System.out.println("2. QR");
+
+        int paymentChoice = sc.nextInt();
+
+        if (paymentChoice == 1) {
+            System.out.println("Enter amount paid:");
+            int paid = sc.nextInt();
+
+            if (paid < total) {
+                System.out.println("Insufficient amount!");
+            } else {
+                System.out.println("Payment Successful!");
+                System.out.println("Change returned: ₹" + (paid - total));
+            }
+        } else {
+            System.out.println("Scan QR to pay...");
+            System.out.println("Payment Successful!");
+        }
+
+        System.out.println("\nOrder Completed ☕");
+        System.out.println("Remaining Cups in Machine: " + machine.getAvailableCups());
+    }
+}
